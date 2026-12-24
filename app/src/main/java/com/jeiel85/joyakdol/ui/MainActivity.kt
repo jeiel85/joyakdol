@@ -101,8 +101,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("하나씩 걷어 내니 물가가 잔잔해요.", "길이 막히면 물결이 도와줘요.", "닮은 것끼리는 길이 닿아요.", "서두르지 않아도 물은 기다려요.", "오늘도 한 곳, 말끔히 걷어 냈어요.")
-
 private class Fly(var at: Offset, val speed: Offset, var life: Float, val size: Float, val beat: Float)
 /** A pair that has just been taken: the way that joined the two stones, shown while they go. */
 private class Gone(val kind: Int, val a: Int, val b: Int, val way: List<Pair<Int, Int>>, var done: Float = 0f)
@@ -224,7 +222,7 @@ private fun Play(matching: Matching, sound: Sound, soundOn: Boolean, setSound: (
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("조약돌 ${shore.cells}개를\n모두 걷어 냈어요", color = water.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[shore.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = water.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(water.ink, water.ground)) { Text("다음 물가로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
