@@ -148,8 +148,10 @@ private fun Play(matching: Matching, sound: Sound, soundOn: Boolean, setSound: (
         LaunchedEffect(w, h) {
             var last = 0L
             while (true) withFrameNanos { t ->
-                val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(.04f); last = t; time += dt
-                lift += (1f - lift) * (dt * 14f).coerceAtMost(1f)
+                val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(.04f); last = t
+                // The board is drawn anew only while something on it moves; a shore left alone costs nothing.
+                if (finished || gone.isNotEmpty() || flies.isNotEmpty()) time += dt
+                lift = if (lift > .995f) 1f else lift + (1f - lift) * (dt * 14f).coerceAtMost(1f)
                 if (shake < 1f) shake = (shake + dt / .35f).coerceAtMost(1f)
                 if (settled < 1f) settled = (settled + dt / .6f).coerceAtMost(1f)
                 gone.removeAll { it.done += dt / .42f; it.done >= 1f }
@@ -207,15 +209,15 @@ private fun Play(matching: Matching, sound: Sound, soundOn: Boolean, setSound: (
         }
         Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${shore.number}번째 물가", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = water.ink)
-            Text(if (version >= 0) "${water.name} · ${matching.left}개 남음" else "", Modifier.weight(1f).padding(start = 10.dp), color = water.ink, maxLines = 1)
+            Text(if (version >= 0) "${matching.left}개 남음 · ${water.name}" else "", Modifier.weight(1f).padding(start = 10.dp), color = water.ink, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Tool(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff, if (soundOn) "소리 끄기" else "소리 켜기", water.ink, setSound)
             Tool(Icons.Outlined.GridView, "걷어 낸 물가 보기", water.ink, album)
         }
         if (!finished) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(60.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (version >= 0 && matching.mixed) "맞출 짝이 없어서 물결이 돌을 섞었어요"
-                else if (shore.number < 3) "같은 그림의 돌 두 개를 차례로 눌러요. 두 번까지만 꺾이는 길로 이어져야 해요"
-                else if (shore.number < 6) "길은 빈자리와 바깥 둘레로 지나가요" else "", Modifier.weight(1f).padding(start = 4.dp), color = water.ink)
+                else if (shore.number < 3) "같은 그림 돌 두 개를 눌러요. 길은 두 번까지만 꺾여요"
+                else if (shore.number < 6) "길은 빈자리와 바깥 둘레로 지나가요" else "", Modifier.weight(1f).padding(start = 4.dp), color = water.ink, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Tool(Icons.AutoMirrored.Outlined.Undo, "한 쌍 되돌리기", water.ink) { if (matching.undo()) changed(null) }
             Tool(Icons.Outlined.Lightbulb, "한 쌍 걷어 주기", water.ink) { matching.hint()?.let { (a, b) -> val kind = matching.at(a); matching.take(a, b)?.let { changed(it, kind, a, b) } } }
         }
